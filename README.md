@@ -8,6 +8,10 @@ Play the N64 racing classic on your New 3DS or New 2DS XL. It boots straight int
 
 ![icon](images/icon.png)
 
+## Support
+
+Donations are very much appreciated, but never required: ☕ [ko-fi.com/mercuryuwu](https://ko-fi.com/mercuryuwu)
+
 ## Download
 
 - [Download v2.8.1 (.zip, 2 MB)](downloads/BeetleAdventureRacing-3DS-v2.8.1.zip)
@@ -147,10 +151,6 @@ Beetle Adventure Racing is **game 1 of 51** in the plan to bring classic games t
 49. Streets of Rage 2 (Genesis)
 50. Driver 2 (PS1)
 51. Wipeout (PS1)
-
-## Support
-
-Donations are very much appreciated, but never required: ☕ [ko-fi.com/mercuryuwu](https://ko-fi.com/mercuryuwu)
 
 ## Credits and licenses
 
