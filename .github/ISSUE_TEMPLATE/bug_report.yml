@@ -30,7 +30,7 @@ body:
     attributes:
       label: App version
       description: The version from the download you used.
-      placeholder: "e.g. 2.8.1"
+      placeholder: "e.g. 2.9"
     validations:
       required: true
   - type: dropdown
