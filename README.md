@@ -4,9 +4,7 @@
 
 Play the N64 racing classic on your New 3DS or New 2DS XL. It boots straight into the game, with a touch menu on the bottom screen.
 
-**Website:** https://mercuryuwu.github.io/beetle-adventure-racing-3ds/
-
-![icon](images/icon.png)
+![cover](images/cover.png)
 
 ## Support
 
