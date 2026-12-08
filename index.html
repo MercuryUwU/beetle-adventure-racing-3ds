@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beetle Adventure Racing for 3DS</title>
+<meta name="description" content="Play the N64 racing classic on your New 3DS or New 2DS XL. It boots straight into the game, with a touch menu on the bottom screen.">
+<link rel="icon" href="images/icon.png">
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--text:#e9ecf2;--muted:#a3abba;--accent:#f6c915;--accent2:#f6c91533;--onaccent:#1a1500}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header.hero{background:radial-gradient(1200px 400px at 20% -10%,var(--accent2),transparent 70%),linear-gradient(180deg,#151821,#0f1115);border-bottom:1px solid var(--line)}
+.hero .wrap{display:flex;gap:28px;align-items:center;padding:48px 20px 40px;flex-wrap:wrap}
+.hero img.icon{width:128px;height:128px;border-radius:24px;background:#fff1;box-shadow:0 10px 30px #0008}
+.hero h1{margin:0 0 6px;font-size:2.2rem;line-height:1.15}
+.hero p.sub{margin:0 0 14px;color:var(--muted);font-size:1.1rem}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.badge{font-size:.8rem;font-weight:700;letter-spacing:.03em;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#ffffff0d}
+.badge.hot{background:var(--accent);color:var(--onaccent);border-color:transparent}
+.btn{display:inline-block;padding:11px 18px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--text);background:#ffffff0d;margin:4px 6px 4px 0}
+.btn.primary{background:var(--accent);color:var(--onaccent);border-color:transparent}
+.btn:hover{filter:brightness(1.12)}
+nav.toc{position:sticky;top:0;z-index:5;background:#0f1115ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:16px;overflow-x:auto;padding:10px 20px;white-space:nowrap}
+nav.toc a{color:var(--muted);text-decoration:none;font-size:.92rem}
+nav.toc a:hover{color:var(--text)}
+section{padding:36px 0;border-bottom:1px solid var(--line)}
+h2{font-size:1.5rem;margin:0 0 14px}
+h3{font-size:1.1rem;margin:22px 0 8px}
+.warn{border:2px solid var(--accent);background:#ffffff08;border-radius:14px;padding:16px 18px;margin:24px 0 0}
+.warn strong{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin-top:0}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.shots figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shots img{display:block;width:100%;height:auto}
+.shots figcaption{padding:8px 12px;font-size:.88rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+code{background:#ffffff14;padding:1px 6px;border-radius:6px;font-size:.9em}
+ol.steps{padding-left:22px}
+ol.steps li{margin:6px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.progress{display:flex;align-items:center;gap:14px;margin:8px 0 18px;flex-wrap:wrap}
+.bar{flex:1;min-width:200px;height:12px;border-radius:999px;background:#ffffff14;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent)}
+ol.queue{columns:2 280px;column-gap:28px;padding-left:34px;margin:0}
+ol.queue li{break-inside:avoid;padding:3px 0;color:var(--muted)}
+ol.queue li.done{color:var(--text);font-weight:600}
+ol.queue li.here{color:var(--accent);font-weight:800}
+.tag{font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:6px;background:#ffffff14;color:var(--text);vertical-align:middle}
+.tag.on{background:var(--accent);color:var(--onaccent)}
+.kofi{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+footer{padding:28px 0 48px;color:var(--muted);font-size:.88rem}
+</style></head><body>
+<header class="hero"><div class="wrap">
+<img class="icon" src="images/icon.png" alt="App icon">
+<div style="flex:1;min-width:260px">
+<div class="badges"><span class="badge hot">EARLY BETA</span><span class="badge">Version 2.8.1</span><span class="badge">New 3DS / New 2DS XL</span><span class="badge">Game 1 of 51</span></div>
+<h1>Beetle Adventure Racing <span style="color:var(--muted);font-weight:500">for 3DS</span></h1>
+<p class="sub">Play the N64 racing classic on your New 3DS or New 2DS XL. It boots straight into the game, with a touch menu on the bottom screen.</p>
+<a class="btn primary" href="downloads/BeetleAdventureRacing-3DS-v2.8.1.zip">Download v2.8.1 (.zip, 2 MB)</a><a class="btn " href="downloads/BeetleAdventureRacing-3DS-source-v2.8.1.zip">Source code (.zip)</a>
+<a class="btn" href="#bugs">Report a bug</a>
+<a class="btn" href="https://ko-fi.com/mercuryuwu">☕ Ko-fi</a>
+</div></div>
+<div class="wrap" style="padding-bottom:28px"><div class="warn"><strong>⚠ EARLY BETA, NO SOUND YET.</strong> Sound doesn't work well yet, so please set <strong>Sound: Off</strong> on the bottom screen. The game is playable, but expect bugs, slowdowns and crashes. Please report anything you find!</div></div>
+</header>
+<nav class="toc"><div class="wrap">
+<a href="#about">About</a><a href="#screens">Screenshots</a><a href="#download">Download</a><a href="#files">Files</a><a href="#install">Install</a><a href="#controls">Controls</a><a href="#needs">Requirements</a><a href="#issues">Known issues</a><a href="#faq">FAQ</a><a href="#bugs">Report a bug</a><a href="#progress">Progress</a><a href="#support">Support</a><a href="#credits">Credits</a>
+</div></nav>
+<main class="wrap">
+<section id="about"><h2>What is this?</h2><p><strong>Beetle Adventure Racing</strong> (1999) is a Nintendo 64 racing game with big open tracks full of shortcuts. This project lets you play it on a <strong>New 3DS or New 2DS XL</strong> as its own app with its own icon on the HOME Menu.</p>
+<p>Under the hood it is a special version of the <a href="https://github.com/DaedalusX64/daedalus">DaedalusX64</a> N64 emulator, tuned for this one game: it starts the game right away (no ROM list to scroll through), finds your ROM by itself, and has a big touch menu on the bottom screen for saving, loading and settings.</p>
+<p>What has been changed for this game: more accurate maths for the car physics, a new graphics path so the colours, sky and speedometer look right, a widescreen mode that fills the 3DS top screen, quick save and quick load, and a new icon.</p></section>
+<section id="screens"><h2>Screenshots</h2><div class="shots"><figure><img src="images/real-2ds-xl.jpg" alt="Running on a real New 2DS XL (photo of an older test build; the bottom menu has changed a bit since)" loading="lazy"><figcaption>Running on a real New 2DS XL (photo of an older test build; the bottom menu has changed a bit since)</figcaption></figure></div><p style='color:var(--muted)'>More screenshots will be added soon.</p></section>
+<section id="download"><h2>Download</h2>
+<p><a class="btn primary" href="downloads/BeetleAdventureRacing-3DS-v2.8.1.zip">Download v2.8.1 (.zip, 2 MB)</a><a class="btn " href="downloads/BeetleAdventureRacing-3DS-source-v2.8.1.zip">Source code (.zip)</a></p>
+<p><strong>No game is included.</strong> You need your own copy of the game, dumped from your own cartridge. Please don't ask for ROMs, and don't share them in issues.</p>
+
+</section>
+<section id="files"><h2>What's in the download?</h2>
+<p>Unzip the download on your computer. Here is what every file is for:</p>
+<table><tr><th>File or folder</th><th>What it is</th></tr><tr><td><code>cia/BeetleAdventureRacing.cia</code></td><td>The app to <strong>install</strong> with FBI. After installing, the game has its own icon on the HOME Menu. This is the easiest way.</td></tr><tr><td><code>3ds/BeetleAdventureRacing.3dsx</code></td><td>The same app for the <strong>Homebrew Launcher</strong>. Only needed if you don't want to install the .cia.</td></tr><tr><td><code>3ds/bar/</code></td><td>The game's own folder on the SD card. <strong>Put your ROM here.</strong> Saves, settings and the log file also go here.</td></tr><tr><td><code>3ds/bar/PUT_YOUR_ROM_HERE.txt</code></td><td>Just a reminder note. You can delete it.</td></tr><tr><td><code>README.txt</code></td><td>Short install notes.</td></tr><tr><td><code>bar.log (made by the app)</code></td><td>A log file the app writes in <code>/3ds/bar/</code>. Attach it when you report a bug.</td></tr></table>
+<p style="color:var(--muted)">You only need <strong>one</strong> of the two app files: the <code>.cia</code> (shows up on your HOME Menu) <em>or</em> the <code>.3dsx</code> (starts from the Homebrew Launcher). Using the <code>.cia</code> is easiest.</p>
+</section>
+<section id="install"><h2>How to install</h2>
+<p>Your 3DS needs custom firmware (Luma3DS). If you don't have it yet, follow the free guide at <a href="https://3ds.hacks.guide/">3ds.hacks.guide</a>.</p>
+<div class="grid">
+<div class="card"><h3>Option A: .cia (recommended)</h3><ol class="steps"><li>Unzip the download on your computer.</li><li>Copy the <code>3ds</code> folder to the <strong>root</strong> of your SD card (say yes to merge it with the folder that is already there).</li><li>Copy your Beetle Adventure Racing ROM into <code>/3ds/bar/</code> on the SD card.</li><li>Copy <code>BeetleAdventureRacing.cia</code> anywhere on the SD card (for example <code>/cias/</code>).</li><li>Put the SD card back, open <strong>FBI</strong>, go to SD, find the .cia and choose <em>Install and delete CIA</em>.</li><li>Go back to the HOME Menu and start <strong>Beetle Adventure Racing</strong>.</li><li>On the bottom screen, tap <strong>Sound</strong> until it says <strong>Off</strong>.</li></ol></div>
+<div class="card"><h3>Option B: .3dsx</h3><ol class="steps"><li>Do steps 1 to 3 from Option A (the <code>3ds</code> folder and the ROM).</li><li>The <code>BeetleAdventureRacing.3dsx</code> is already in <code>/3ds/</code> after copying the folder.</li><li>Open the <strong>Homebrew Launcher</strong> (for example from the Homebrew Launcher icon or Download Play) and start <strong>Beetle Adventure Racing</strong>.</li></ol></div>
+</div>
+<h3>About the ROM</h3>
+<ul><li>You need the <strong>USA</strong> version of Beetle Adventure Racing, dumped from your own cartridge.</li>
+<li>It must be <strong>unzipped</strong>. The ending can be <code>.z64</code>, <code>.n64</code> or <code>.v64</code>. The file name doesn't matter.</li>
+<li>The best place is <code>/3ds/bar/</code>. The app also looks in <code>/roms/n64/</code>, <code>/n64/</code> and <code>/3ds/DaedalusX64/Roms/</code>.</li></ul>
+</section>
+<section id="controls"><h2>Controls and options</h2>
+<table><tr><th>3DS button</th><th>Does</th></tr><tr><td><strong>Circle Pad</strong></td><td>Steer</td></tr><tr><td><strong>A</strong></td><td>Gas</td></tr><tr><td><strong>B</strong></td><td>Brake</td></tr><tr><td><strong>ZL / ZR</strong></td><td>Z button (N64)</td></tr><tr><td><strong>C-Stick</strong></td><td>Camera (New 3DS models only)</td></tr><tr><td><strong>START</strong></td><td>Start / pause</td></tr><tr><td><strong>Bottom screen (touch)</strong></td><td>Quick save, quick load and all the settings below</td></tr></table>
+<h3>Bottom-screen menu</h3>
+<table><tr><th>Option</th><th>What it does</th></tr><tr><td><strong>Quick save / Quick load</strong></td><td>Save the exact moment you are at and jump back to it later with one tap.</td></tr><tr><td><strong>Save slots / Load slots</strong></td><td>5 extra save-state slots.</td></tr><tr><td><strong>Screen: Wide / Zoom / Stretch</strong></td><td><strong>Wide</strong> (default): real widescreen, you see more of the track and nothing is squashed. <strong>Zoom</strong>: correct shapes, bigger picture, top and bottom cut a little. <strong>Stretch</strong>: the original picture stretched to fill the screen.</td></tr><tr><td><strong>Speed: Normal / Fast</strong></td><td><strong>Normal</strong> (default): draws every frame. <strong>Fast</strong>: skips frames when the game gets slow.</td></tr><tr><td><strong>Textures: Exact / Balanced / Fast</strong></td><td>How often textures are checked for changes. <strong>Balanced</strong> is the default; <strong>Fast</strong> runs a bit quicker.</td></tr><tr><td><strong>CPU: Safe / Fast</strong></td><td><strong>Safe</strong> (default) keeps the car physics accurate. <strong>Fast</strong> is quicker but cars can glitch through walls.</td></tr><tr><td><strong>Sound: On / Exact / Off</strong></td><td><strong>Please use Off for now.</strong> Sound is not working well yet in this early beta.</td></tr><tr><td><strong>Turbo</strong></td><td>Removes the speed limit (fun for menus, not for racing).</td></tr><tr><td><strong>All options</strong></td><td>Advanced settings.</td></tr><tr><td><strong>Quit game</strong></td><td>Closes the game. Unsaved progress is lost.</td></tr></table>
+</section>
+<section id="needs"><h2>Requirements</h2><ul><li><strong>New 3DS, New 3DS XL or New 2DS XL.</strong> Old 3DS, 3DS XL and 2DS are <strong>not supported</strong> (they are too slow for this game).</li><li>Custom firmware (Luma3DS) and FBI to install the .cia, or the Homebrew Launcher for the .3dsx.</li><li>Your own USA ROM of the game.</li><li>Tested on a <strong>New 2DS XL</strong> and in the Azahar 3DS emulator. Other New 3DS models should work the same but haven't been tested.</li></ul></section>
+<section id="issues"><h2>Known issues</h2><ul><li><strong>Sound:</strong> doesn't work well yet (it crackles and slows the game). Keep Sound set to <strong>Off</strong>.</li><li><strong>Speed:</strong> races run at about 30 to 40 frames per second and can feel a little slow-motion in busy places.</li><li><strong>Crashes:</strong> some players may see a crash on start. Try deleting the app with FBI and installing it again from a fresh download. If it still crashes, please report it with a photo and <code>bar.log</code>.</li><li><strong>CPU: Fast</strong> can make cars hit invisible walls or fall through the track. Use Safe.</li><li>Old 3DS models are not supported.</li></ul></section>
+<section id="faq"><h2>FAQ</h2><details><summary>Where do I get the game?</summary><p>From your own cartridge. You need to dump (copy) your own N64 cartridge. We can't help with finding ROMs online, and ROMs are never included here.</p></details><details><summary>It says it can&#x27;t find or load the ROM.</summary><p>Make sure the ROM is the USA version, that it is unzipped (not .zip or .7z), and that it is in <code>/3ds/bar/</code>.</p></details><details><summary>Why is there no sound?</summary><p>Sound is not good yet in this early beta, so we ask you to turn it off. Fixing it is the next big goal.</p></details><details><summary>Does it work on an Old 3DS?</summary><p>No. The Old 3DS is too slow for this game.</p></details><details><summary>Where are my saves?</summary><p>In <code>/3ds/bar/</code> on your SD card. Back up that folder to keep them.</p></details><details><summary>Do I need the .cia AND the .3dsx?</summary><p>No, just one. The .cia is easier because it gets its own HOME Menu icon.</p></details><details><summary>How do I update?</summary><p>Download the new version and install the new .cia over the old one with FBI. Your saves in <code>/3ds/bar/</code> stay.</p></details></section>
+<section id="bugs"><h2>Report a bug</h2>
+<p>Found a problem? Please tell us! Click the button, fill in the short form and attach a photo or the log file if you can.</p>
+<p><a class="btn primary" href="https://github.com/MercuryUwU/beetle-adventure-racing-3ds/issues/new?template=bug_report.yml">Report a bug</a> <a class="btn" href="https://github.com/MercuryUwU/beetle-adventure-racing-3ds/issues">See reported bugs</a></p>
+<p style="color:var(--muted)">Helpful things to include: your 3DS model, which version of this app, what you were doing when it went wrong, and the log file <code>/3ds/bar/bar.log</code> from your SD card. You need a free GitHub account to post.</p>
+</section>
+<section id="progress"><h2>Project progress</h2>
+<p>This is part of a bigger project: bringing a list of classic games to the 3DS, one at a time. <strong>Beetle Adventure Racing is game 1 of 51.</strong> PC games come after this list.</p>
+<div class="progress"><div class="bar"><span style="width:3.9%"></span></div><span>2 of 51 released as beta</span></div>
+<ol class="queue"><li class="here">Beetle Adventure Racing<span class="tag on">this page · Early beta</span></li><li class="done">Ogre Battle 64: Person of Lordly Caliber<span class="tag">Beta</span> <a href="https://mercuryuwu.github.io/ogre-battle-64-3ds/" style="font-size:.8rem">page</a></li><li class="">Hybrid Heaven</li><li class="">Quest 64</li><li class="">Super Robot Taisen 64 (English patch)</li><li class="">Fire Emblem: The Sacred Stones (GBA)</li><li class="">007: The World Is Not Enough</li><li class="">1080° Snowboarding</li><li class="">40 Winks</li><li class="">AeroGauge</li><li class="">Automobili Lamborghini</li><li class="">BattleTanx: Global Assault</li><li class="">Blast Corps</li><li class="">Body Harvest</li><li class="">Bomberman 64: The Second Attack!</li><li class="">Bomberman Hero</li><li class="">Chameleon Twist</li><li class="">ClayFighter: Sculptor&#x27;s Cut</li><li class="">ClayFighter 63⅓</li><li class="">Dr. Mario 64</li><li class="">Extreme-G</li><li class="">GT 64: Championship Edition</li><li class="">Glover</li><li class="">Harvest Moon 64</li><li class="">International Superstar Soccer 2000</li><li class="">Jet Force Gemini</li><li class="">Killer Instinct Gold</li><li class="">Mario Golf</li><li class="">Mario Party 2</li><li class="">Mario Tennis</li><li class="">Mission: Impossible</li><li class="">Mortal Kombat Trilogy</li><li class="">Road Rash 64</li><li class="">Robotron 64</li><li class="">Rocket: Robot on Wheels</li><li class="">Rush 2: Extreme Racing USA</li><li class="">Sin and Punishment (English patch)</li><li class="">Snowboard Kids</li><li class="">Snowboard Kids 2</li><li class="">Space Station Silicon Valley</li><li class="">Star Fox 64</li><li class="">Star Wars: Shadows of the Empire</li><li class="">StarCraft 64</li><li class="">Tetrisphere</li><li class="">WWF No Mercy</li><li class="">Klonoa: Empire of Dreams (GBA)</li><li class="">Metroid Fusion (GBA)</li><li class="">Sonic Advance 1, 2 and 3 (GBA)</li><li class="">Streets of Rage 2 (Genesis)</li><li class="">Driver 2 (PS1)</li><li class="">Wipeout (PS1)</li></ol>
+<p style="color:var(--muted);font-size:.9rem">The order can change, and more games may be added depending on what people ask for. Games that aren't released yet are only plans, not promises.</p>
+</section>
+<section id="support"><h2>Support the project</h2>
+<div class="kofi"><a class="btn primary" href="https://ko-fi.com/mercuryuwu">☕ Support me on Ko-fi</a>
+<p style="margin:0">Donations are very much appreciated, but never required. Everything here is and stays free.</p></div>
+</section>
+<section id="credits"><h2>Credits and licenses</h2><ul><li>Port and testing: <a href="https://github.com/MercuryUwU">MercuryUwU</a></li><li><a href="https://github.com/DaedalusX64/daedalus">DaedalusX64</a> by StrmnNrmn and the DaedalusX64 team (GPL version 2)</li><li><a href="https://github.com/masterfeizz/picaGL">picaGL</a> by masterfeizz (with small changes, included in the source)</li><li><a href="https://github.com/devkitPro">devkitPro</a>, libctru and citro3d</li><li><a href="https://github.com/ocornut/imgui">Dear ImGui</a> by Omar Cornut (MIT)</li><li>Icon: original 3D-rendered artwork, made for this project (no game art used)</li></ul>
+<p>This app is based on DaedalusX64 and is released under the <strong>GNU General Public License version 2</strong>. The full source code for this exact version is in the <a href="downloads/BeetleAdventureRacing-3DS-source-v2.8.1.zip">source download</a> (see <code>copying.txt</code> inside).</p>
+<p style="color:var(--muted)">Beetle Adventure Racing is a trademark of its owners. This is a free fan project. It is not made, approved or supported by Nintendo or the game's publishers. No game files are included or shared.</p>
+</section>
+</main>
+<footer><div class="wrap">Made by <a href="https://github.com/MercuryUwU">MercuryUwU</a> · <a href="https://github.com/MercuryUwU/beetle-adventure-racing-3ds">Source on GitHub</a> · <a href="https://ko-fi.com/mercuryuwu">Ko-fi</a></div></footer>
+</body></html>
