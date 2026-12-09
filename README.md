@@ -1,6 +1,6 @@
 # Beetle Adventure Racing for 3DS
 
-> **EARLY BETA, version 2.9.** No sound yet: sound doesn't work well, so set Sound: Off on the bottom screen. Expect bugs, slowdowns and crashes.
+> **EARLY BETA, version 3.0.** No sound yet: sound doesn't work well, so set Sound: Off on the bottom screen. Expect bugs, slowdowns and crashes.
 
 Play the N64 racing classic on your New 3DS or New 2DS XL. It boots straight into the game, with a touch menu on the bottom screen.
 
@@ -12,8 +12,8 @@ Donations are very much appreciated, but never required: ☕ [ko-fi.com/mercuryu
 
 ## Download
 
-- [Download v2.9 (.zip, 2 MB)](downloads/BeetleAdventureRacing-3DS-v2.9.zip)
-- [Source code (.zip)](downloads/BeetleAdventureRacing-3DS-source-v2.9.zip)
+- [Download v3.0 (.zip, 2 MB)](downloads/BeetleAdventureRacing-3DS-v3.0.zip)
+- [Source code (.zip)](downloads/BeetleAdventureRacing-3DS-source-v3.0.zip)
 
 **No game is included.** You need your own copy of the game, dumped from your own cartridge. Please don't ask for ROMs or share them in issues.
 
@@ -67,12 +67,12 @@ Your 3DS needs custom firmware (Luma3DS). Guide: https://3ds.hacks.guide/
 | Quick save / Quick load | Save the exact moment you are at and jump back to it later with one tap. |
 | Save slots / Load slots | 5 extra save-state slots. |
 | Screen: Wide / Zoom / Stretch | **Wide** (default): real widescreen, you see more of the track and nothing is squashed. **Zoom**: correct shapes, bigger picture, top and bottom cut a little. **Stretch**: the original picture stretched to fill the screen. |
-| Speed: Normal / Fast | **Fast** (default since 2.9): skips drawing a frame when the game gets slow, so the game keeps its real speed. **Normal**: draws every frame, but races can feel slow-motion. |
+| Speed: Normal / Fast | **Normal** (default): draws every frame. **Fast**: skips drawing a frame when the game falls behind. |
+| Render: 2 cores / 1 core | **2 cores** (default): the picture is drawn on the New 3DS's second CPU core while the game runs, which is faster. **1 core**: the old way. Try it if you see graphics problems. |
 | Textures: Exact / Balanced / Fast | How often textures are checked for changes. **Balanced** is the default; **Fast** runs a bit quicker. |
 | CPU: Safe / Fast | **Safe** (default) keeps the car physics accurate. **Fast** is quicker but cars can glitch through walls. |
 | Sound: On / Exact / Off | **Please use Off for now.** Sound is not working well yet in this early beta. |
-| Turbo | Removes the speed limit (fun for menus, not for racing). |
-| All options | Advanced settings. |
+| All options | Advanced settings. Turbo (no speed limit) is now in here as *Limit Framerate*. |
 | Quit game | Closes the game. Unsaved progress is lost. |
 
 ## Requirements
@@ -80,12 +80,13 @@ Your 3DS needs custom firmware (Luma3DS). Guide: https://3ds.hacks.guide/
 - **New 3DS, New 3DS XL or New 2DS XL.** Old 3DS, 3DS XL and 2DS are **not supported** (they are too slow for this game).
 - Custom firmware (Luma3DS) and FBI to install the .cia, or the Homebrew Launcher for the .3dsx.
 - Your own USA ROM of the game.
-- Tested on a **New 2DS XL** and in the Azahar 3DS emulator. Other New 3DS models should work the same but haven't been tested.
+- Earlier versions were tested on a **New 2DS XL**. Version 3.0 has only been tested in the Azahar 3DS emulator so far.
 
 ## Known issues
 
-- **Sound:** still not good (it can crackle or cut out). Version 2.9 tries to smooth it out, but for now we recommend **Sound: Off**.
-- **Speed:** races run at about 30 to 40 frames per second. With Speed: Fast (the default) some frames are skipped in busy places so the game doesn't go slow-motion.
+- **Sound:** still not good (it can crackle or cut out). For now we recommend **Sound: Off**.
+- **Not tested on real hardware yet:** version 3.0 has only been tested in an emulator so far. If it doesn't run well on your 3DS, try **Render: 1 core** or **Speed: Fast**, and please report it.
+- **Speed:** races can drop below full speed in busy places.
 - **Crashes:** some players may see a crash on start. Try deleting the app with FBI and installing it again from a fresh download. If it still crashes, please report it with a photo and `bar.log`.
 - **CPU: Fast** can make cars hit invisible walls or fall through the track. Use Safe.
 - Old 3DS models are not supported.
@@ -159,6 +160,6 @@ Beetle Adventure Racing is **game 1 of 51** in the plan to bring classic games t
 - [Dear ImGui](https://github.com/ocornut/imgui) by Omar Cornut (MIT)
 - Icon: original 3D-rendered artwork, made for this project (no game art used)
 
-This app is based on DaedalusX64 and is released under the **GNU General Public License version 2**. The full source code for this exact version is in [downloads/BeetleAdventureRacing-3DS-source-v2.9.zip](downloads/BeetleAdventureRacing-3DS-source-v2.9.zip) (license text: `copying.txt` inside, and `LICENSE` in this repo).
+This app is based on DaedalusX64 and is released under the **GNU General Public License version 2**. The full source code for this exact version is in [downloads/BeetleAdventureRacing-3DS-source-v3.0.zip](downloads/BeetleAdventureRacing-3DS-source-v3.0.zip) (license text: `copying.txt` inside, and `LICENSE` in this repo).
 
 Beetle Adventure Racing is a trademark of its owners. This is a free fan project, not made, approved or supported by Nintendo or the game's publishers. No game files are included or shared.
