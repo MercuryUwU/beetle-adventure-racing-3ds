@@ -4,7 +4,7 @@
 
 Play the N64 racing classic on your New 3DS or New 2DS XL. It boots straight into the game, with a touch menu on the bottom screen.
 
-<p><img src="images/cover.png" alt="Box cover" height="260"> <img src="images/icon-spin.gif" alt="App icon" height="260"></p>
+![cover](images/cover.png)
 
 ## Support
 
