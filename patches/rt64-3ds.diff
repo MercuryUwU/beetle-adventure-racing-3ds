@@ -1,0 +1,459 @@
+diff --git a/src/platform/recomp3ds.h b/src/platform/recomp3ds.h
+index 97cd04b..5956b00 100644
+--- a/src/platform/recomp3ds.h
++++ b/src/platform/recomp3ds.h
+@@ -40,7 +40,7 @@ enum class AudioHle : uint8_t { Naudio, Aspmain };
+ 
+ // The settings menu's pages; the stereo rows are on Page3D and the stick
+ // deadzones on PageControls. Empty pages are skipped.
+-enum MenuPage : uint8_t { Page3D, PageControls, PageGame, PageMods, PageCount };
++enum MenuPage : uint8_t { PageGame, Page3D, PageControls, PageMods, PageCount };  // Game first: the menu opens on it
+ 
+ // A game setting on the touch-screen menu, saved to settings.ini under `key`.
+ struct MenuOption {
+diff --git a/src/platform/recomp3ds_run.cpp b/src/platform/recomp3ds_run.cpp
+index 3e46aca..9add94c 100644
+--- a/src/platform/recomp3ds_run.cpp
++++ b/src/platform/recomp3ds_run.cpp
+@@ -15,6 +15,12 @@
+ 
+ #include "librecomp/addresses.hpp"
+ namespace recomp { uint32_t heap_rdram_address() __attribute__((weak)); }
++extern "C" void (*__system_retAddr)(void);
++// gcc 15: declared at file scope (inside the anonymous namespace they no longer bind to the C symbols)
++extern "C" char* fake_heap_start;
++extern "C" char* fake_heap_end;
++extern "C" u32 __ctru_heap, __ctru_heap_size, __ctru_linear_heap, __ctru_linear_heap_size;
++
+ #include "librecomp/game.hpp"
+ #include "librecomp/rsp.hpp"
+ #ifdef RECOMP_STATIC_MODS
+@@ -150,7 +156,6 @@ RspUcodeFunc* timed_get_ucode(const OSTask* task) {
+ }
+ 
+ extern "C" void __appExit(void);   // libctru: closes the services __appInit opened
+-extern "C" void (*__system_retAddr)(void);   // libctru: set by aptExit to finish closing the application
+ 
+ const recomp3ds::GameDesc* g_desc = nullptr;
+ int g_sp_core = 2;
+@@ -171,8 +176,10 @@ volatile int g_main_stage = 0;          // recomp3ds::main_stage
+ ultramodern::HostThreadSpec host_thread_spec(ultramodern::HostThreadKind kind) {
+     using K = ultramodern::HostThreadKind;
+     switch (kind) {
+-        case K::GameStart:
+-        case K::Game:    return { 128 * 1024, 0x30, g_game_core };
++        case K::GameStart: return { 128 * 1024, 0x30, g_game_core };
++        // A game thread runs on a stack of the save states' pool
++        // (ultramodern/savestate.hpp); its own holds little.
++        case K::Game:    return { 24 * 1024, 0x30, g_game_core };
+         case K::Gfx:     return { 256 * 1024, 0x2C, g_gfx_core };
+         case K::SpTask:  return { 64 * 1024, 0x24, g_sp_core };
+         case K::Vi:
+@@ -421,7 +428,17 @@ void set_rosalina_menu_shut(bool shut) {
+ }
+ 
+ void on_new_failed() { fatal("out of memory (operator new failed)"); }
+-void on_terminate() { fatal("std::terminate (an uncaught exception or a failed new)"); }
++void on_terminate() {
++    static char buf[200];
++    const char* what = "unknown";
++    if (std::exception_ptr ep = std::current_exception()) {
++        try { std::rethrow_exception(ep); }
++        catch (const std::exception& e) { what = e.what(); }
++        catch (...) { what = "non-std exception"; }
++    } else { what = "no active exception"; }
++    snprintf(buf, sizeof(buf), "std::terminate: %s (game thread %d, lr %p)", what, (int)ultramodern::is_game_thread(), __builtin_return_address(0));
++    fatal(buf);
++}
+ void on_exit_called() { fatal("exit() was called (an error exit; the message before it in the log says why)"); }
+ 
+ // Core 1's share for the application: APT takes up to 80%, PM (which
+@@ -986,9 +1003,6 @@ make_render_context(uint8_t* rdram, ultramodern::renderer::WindowHandle handle,
+ // VRAM, the draw lists, audio buffers: under 8 MB in use in DK64) gets
+ // 32 MB when there is plenty, as before on a New 3DS, and 16 MB otherwise;
+ // the application heap gets the rest.
+-extern "C" char* fake_heap_start;
+-extern "C" char* fake_heap_end;
+-extern "C" u32 __ctru_heap, __ctru_heap_size, __ctru_linear_heap, __ctru_linear_heap_size;
+ extern "C" void __system_allocateHeaps(void) {
+     Handle reslimit = 0;
+     if (R_FAILED(svcGetResourceLimit(&reslimit, CUR_PROCESS_HANDLE))) svcBreak(USERBREAK_PANIC);
+@@ -1175,6 +1189,20 @@ int recomp3ds::run(const GameDesc& desc) {
+     atexit(on_exit_called);
+ 
+     gfxInitDefault();
++    // The top screen's framebuffers (both of the double buffer, both eyes)
++    // hold whatever the last app left in that memory until the renderer's
++    // first transfer, and while the game keeps the video blanked: start them
++    // black (rainbow pixels on a console's black screens, never in an
++    // emulator, whose memory starts zeroed).
++    for (int k = 0; k < 2; k++) {
++        u16 fw = 0, fh = 0;
++        for (gfx3dSide_t side : { GFX_LEFT, GFX_RIGHT }) {
++            u8* fb = gfxGetFramebuffer(GFX_TOP, side, &fw, &fh);
++            if (fb != nullptr) { memset(fb, 0, (size_t)fw * fh * 3); GSPGPU_FlushDataCache(fb, (u32)fw * fh * 3); }
++        }
++        gfxSwapBuffers();
++        gspWaitForVBlank();
++    }
+     // Status text on the touch screen (screen_printf).
+     recomp3ds::screen_init(consoleInit(GFX_BOTTOM, nullptr));
+     if (desc.render.hud_on_bottom_supported) recomp3ds::screen_reserve_shadow();
+diff --git a/src/platform/settings_menu.cpp b/src/platform/settings_menu.cpp
+index 27179fa..b1c1136 100644
+--- a/src/platform/settings_menu.cpp
++++ b/src/platform/settings_menu.cpp
+@@ -40,6 +40,7 @@
+ #include "rt64_3ds.h"
+ #include "recomp3ds.h"
+ #include "recomp3ds_internal.h"
++#include "ultramodern/savestate.hpp"
+ #ifdef RECOMP_STATIC_MODS
+ #include "librecomp/mods.hpp"
+ #include "ultramodern/error_handling.hpp"
+@@ -74,7 +75,7 @@ constexpr int kLiftFrames = 4;
+ // D-pad; a tap on a row selects it.
+ constexpr int kLabelWidth = 25, kValueWidth = 12;
+ 
+-const char* const kPageNames[recomp3ds::PageCount] = { "3D", "Controls", "Game", "Mods" };
++const char* const kPageNames[recomp3ds::PageCount] = { "Game", "3D", "Controls", "Mods" };
+ int g_tab_col[recomp3ds::PageCount];
+ 
+ struct Row {
+@@ -313,7 +314,7 @@ void draw_row(int slot) {
+ }
+ 
+ void draw_tabs() {
+-    // "[3D]  Controls  Game  Mods": the current page in brackets,
++    // "[Game]  3D  Controls  Mods": the current page in brackets,
+     // yellow while the tab row is chosen. Each tab is its name plus two
+     // columns, one apart, so five fit the 40 columns.
+     recomp3ds::screen_printf("\x1b[%d;0H%40s\x1b[%d;0H", kTabRow, "", kTabRow);
+@@ -357,6 +358,7 @@ void draw_hint() {
+     recomp3ds::screen_printf("\x1b[%d;0H%-40s", kHintRow, hint);
+ }
+ 
++void draw_state_note();
+ void draw_page() {
+     blank_rows(kFirstRow - 1, kLastRow);
+     const int n = page_count(g_page);
+@@ -364,6 +366,7 @@ void draw_page() {
+     if (g_top > 0) recomp3ds::screen_printf("\x1b[%d;%dH^ more", kMoreRow, kMoreUpCol);
+     if (g_top + kSlots < n) recomp3ds::screen_printf("\x1b[%d;%dHv more", kMoreRow, kMoreDownCol);
+     if (g_page == recomp3ds::Page3D) recomp3ds::screen_printf("\x1b[%d;0H3D slider: strength.  HUD 50: on screen.", kLastRow);
++    if (g_page == recomp3ds::PageGame) draw_state_note();
+ }
+ 
+ // Scrolls so that the first visible row is `top`.
+@@ -607,6 +610,68 @@ void reset_controls(void*, int) {
+     draw_page();
+ }
+ 
++// Save states (ultramodern/savestate.hpp), the Game page's first rows: a
++// slot, then Save state and Load state, which act on a press of left or
++// right. The outcome shows on the page's note line.
++int g_state_slot = 1;
++int g_state_save_value = 0, g_state_load_value = 0;
++const char* const kStateSlotNames[] = { "1", "2", "3" };
++const char* const kStateActNames[] = { "Press >", "Press >" };
++char g_state_note[24] = "";
++int g_state_shown = -1;                 // the result last put on the note
++int g_state_op = 0;
++u64 g_state_last = 0;                   // tick of the last request or outcome
++void draw_state_note() {
++    if (g_open && g_page == recomp3ds::PageGame) recomp3ds::screen_printf("\x1b[%d;0H%-21.21s", kLastRow, g_state_note);
++}
++void state_act(void* ctx, int) {
++    const bool save = ctx != nullptr;
++    g_state_save_value = 0;
++    g_state_load_value = 0;
++    // One press, one action: a held or repeated press (the game can stall the
++    // menu's updates while it saves) does nothing for a second after.
++    u64& last = g_state_last;
++    const u64 now = svcGetSystemTick();
++    if (g_state_op != 0 || (last != 0 && now - last < SYSCLOCK_ARM11 * 3 / 2)) return;
++    last = now;
++    namespace ss = ultramodern::savestate;
++    if (!save && !ss::slot_used(g_state_slot)) {
++        snprintf(g_state_note, sizeof(g_state_note), "Slot %d is empty.", g_state_slot);
++    }
++    else if (ss::request(save ? ss::Op::Save : ss::Op::Load, g_state_slot)) {
++        g_state_op = save ? 1 : 2;
++        g_state_shown = (int)ss::Result::Pending;
++        snprintf(g_state_note, sizeof(g_state_note), "%s slot %d...", save ? "Saving" : "Loading", g_state_slot);
++    }
++    else {
++        snprintf(g_state_note, sizeof(g_state_note), "Busy, try again.");
++    }
++    fprintf(stderr, "settings: %s state, slot %d\n", save ? "save" : "load", g_state_slot);
++    draw_state_note();
++}
++// The main thread, every update: the outcome once it is in.
++void state_update() {
++    namespace ss = ultramodern::savestate;
++    if (g_state_op == 0 || ss::pending()) return;
++    const ss::Result r = ss::last_result();
++    if ((int)r == g_state_shown) return;
++    g_state_shown = (int)r;
++    switch (r) {
++        case ss::Result::Saved: snprintf(g_state_note, sizeof(g_state_note), "Saved to slot %d.", g_state_slot); break;
++        case ss::Result::Loaded: snprintf(g_state_note, sizeof(g_state_note), "Loaded slot %d.", g_state_slot); break;
++        case ss::Result::Empty: snprintf(g_state_note, sizeof(g_state_note), "Slot %d is empty.", g_state_slot); break;
++        case ss::Result::Incompatible: snprintf(g_state_note, sizeof(g_state_note), "Old version's state."); break;
++        case ss::Result::IoError: snprintf(g_state_note, sizeof(g_state_note), "SD card error."); break;
++        case ss::Result::Timeout: snprintf(g_state_note, sizeof(g_state_note), "Busy, try again."); break;
++        case ss::Result::Unsupported: snprintf(g_state_note, sizeof(g_state_note), "Not available here."); break;
++        default: return;
++    }
++    g_state_op = 0;
++    g_state_last = svcGetSystemTick();
++    draw_state_note();
++}
++
++
+ void select_slot(int s) {
+     const int n = page_count(g_page);
+     if (s >= n) s = n - 1;
+@@ -985,6 +1050,16 @@ void recomp3ds::settings_menu_init(const char* base_path, const GameDesc& desc)
+         add_row({ "reset_controls", "Reset controls", 0, 1, &g_reset_value, kResetNames, false, nullptr, nullptr, PageControls, 1, nullptr,
+                   true, reset_controls, nullptr });
+     }
++    {
++        char dir[192];
++        snprintf(dir, sizeof(dir), "%s/states", base_path);
++        ultramodern::savestate::configure(dir, (const char*)desc.game_id.c_str());
++    }
++    add_row({ "state_slot", "State slot", 1, 3, &g_state_slot, kStateSlotNames, false, nullptr, nullptr, PageGame, 1, nullptr });
++    add_row({ "state_save", "Save state", 0, 1, &g_state_save_value, kStateActNames, false, nullptr, nullptr, PageGame, 1, nullptr,
++              true, state_act, (void*)1 });
++    add_row({ "state_load", "Load state", 0, 1, &g_state_load_value, kStateActNames, false, nullptr, nullptr, PageGame, 1, nullptr,
++              true, state_act, nullptr });
+     g_audio_mode = is_new_3ds ? 2 : 1;
+     add_row({ "audio_mode", "Audio", 0, 2, &g_audio_mode, kAudioNames, false, nullptr, apply_audio, PageGame, 1, nullptr });
+     g_game_name = desc.render.game_name != nullptr ? desc.render.game_name : "";
+@@ -1110,6 +1185,7 @@ void recomp3ds::settings_menu_update() {
+     const u64 now = svcGetSystemTick();
+     // The touch screen: the game's HUD there while the menu is closed.
+     recomp3ds::screen_bottom_update(g_hud_supported && g_hud_bottom != 0 && !g_open);
++    state_update();
+     if (g_redraw) {
+         draw();
+         g_redraw = false;
+diff --git a/src/renderer/rt64_3ds_dl.cpp b/src/renderer/rt64_3ds_dl.cpp
+index ce56505..3002319 100644
+--- a/src/renderer/rt64_3ds_dl.cpp
++++ b/src/renderer/rt64_3ds_dl.cpp
+@@ -2115,9 +2115,13 @@ struct Interpreter::Impl {
+         uint32_t Ad0 = (cc_w1 >> 9) & 7, d1 = (cc_w1 >> 6) & 7, Ab1 = (cc_w1 >> 3) & 7, Ad1 = cc_w1 & 7;
+         uint32_t t = which == 0 ? 1 : 2;
+         uint32_t ct = which == 0 ? 8 : 9;   // TEXEL0_ALPHA / TEXEL1_ALPHA as a C input
+-        return a0 == t || b0 == t || c0 == t || d0 == t || a1 == t || b1 == t || c1 == t || d1 == t ||
+-               c0 == ct || c1 == ct ||
+-               Aa0 == t || Ab0 == t || Ac0 == t || Ad0 == t || Aa1 == t || Ab1 == t || Ac1 == t || Ad1 == t;
++        // BAR 3DS: in 2-cycle mode the second cycle's TEXEL0/TEXEL1 swap
++        // (rt64_3ds_tev.cpp), so there it reads the other texel's inputs.
++        uint32_t t2 = t, ct2 = ct;
++        if (((othermode_h >> 20) & 3) == 1) { t2 = which == 0 ? 2 : 1; ct2 = which == 0 ? 9 : 8; }
++        return a0 == t || b0 == t || c0 == t || d0 == t || a1 == t2 || b1 == t2 || c1 == t2 || d1 == t2 ||
++               c0 == ct || c1 == ct2 ||
++               Aa0 == t || Ab0 == t || Ac0 == t || Ad0 == t || Aa1 == t2 || Ab1 == t2 || Ac1 == t2 || Ad1 == t2;
+     }
+ 
+     bool offscreen_target() const {
+@@ -3286,10 +3290,18 @@ struct Interpreter::Impl {
+                     switch (index) {
+                         case 0x06: segments[(offset / 4) & 0xF] = w1 & 0xFFFFFF; break;
+                         case 0x08: fog_mul = (int16_t)(w1 >> 16); fog_off = (int16_t)(w1 & 0xFFFF); break;
+-                        case 0x02: num_lights = (int)(w1 / 24); if (num_lights > 7) num_lights = 7; ldir_dirty = true; break;
++                        case 0x02: num_lights = (int)(w1 / 24); if (num_lights > 7) num_lights = 7; ldir_dirty = true;
++                            ambient[0] = lights[num_lights].col[0]; ambient[1] = lights[num_lights].col[1]; ambient[2] = lights[num_lights].col[2]; break;   // BAR 3DS: the light after the last one
+                         case 0x0A: {
+                             int li = offset / 24;
+                             if (li < 8) { lights[li].col[0] = w1 >> 24; lights[li].col[1] = w1 >> 16; lights[li].col[2] = w1 >> 8; }
++                            // BAR 3DS: the ambient light is the one after the
++                            // directional ones, whichever way its colour came.
++                            // Beetle sets each car's paint colours through
++                            // LIGHTCOL: the ambient stayed the last G_MV_LIGHT
++                            // one (another object's grey) and the car paint
++                            // came out pink or grey every other frame.
++                            if (li == num_lights) { ambient[0] = lights[li].col[0]; ambient[1] = lights[li].col[1]; ambient[2] = lights[li].col[2]; }
+                             break;
+                         }
+                         default: break;
+diff --git a/src/renderer/rt64_3ds_tev.cpp b/src/renderer/rt64_3ds_tev.cpp
+index ff07d3c..ff7c748 100644
+--- a/src/renderer/rt64_3ds_tev.cpp
++++ b/src/renderer/rt64_3ds_tev.cpp
+@@ -19,7 +19,7 @@ namespace {
+ 
+ enum Src : uint8_t { S_COMBINED, S_TEX0, S_TEX1, S_PRIM, S_SHADE, S_ENV, S_ONE, S_ZERO,
+                      S_COMBINED_A, S_TEX0_A, S_TEX1_A, S_PRIM_A, S_SHADE_A, S_ENV_A,
+-                     S_LODFRAC, S_PRIMLODFRAC, S_HALF };
++                     S_LODFRAC, S_PRIMLODFRAC, S_HALF, S_KBC };   // S_KBC: a planned constant b * c (BAR 3DS)
+ 
+ Src map_rgb_a(uint32_t v) {   // A input
+     switch (v) { case 0: return S_COMBINED; case 1: return S_TEX0; case 2: return S_TEX1; case 3: return S_PRIM; case 4: return S_SHADE;
+@@ -48,18 +48,19 @@ Src map_a_c(uint32_t v) {
+                  case 5: return S_ENV_A; case 6: return S_PRIMLODFRAC; default: return S_ZERO; }
+ }
+ 
+-bool is_const(Src s) { return s == S_PRIM || s == S_ENV || s == S_ONE || s == S_ZERO || s == S_PRIM_A || s == S_ENV_A || s == S_LODFRAC || s == S_PRIMLODFRAC || s == S_HALF; }
++bool is_const(Src s) { return s == S_PRIM || s == S_ENV || s == S_ONE || s == S_ZERO || s == S_PRIM_A || s == S_ENV_A || s == S_LODFRAC || s == S_PRIMLODFRAC || s == S_HALF || s == S_KBC; }
+ 
+ // Which constant colour a source needs (0 none, 1 prim, 2 env, 3 white, 4 black, 5 lod, 6 primlod, 7 half).
+ int const_id(Src s) {
+     switch (s) { case S_PRIM: case S_PRIM_A: return 1; case S_ENV: case S_ENV_A: return 2; case S_ONE: return 3; case S_ZERO: return 4;
+-                 case S_LODFRAC: return 5; case S_PRIMLODFRAC: return 6; case S_HALF: return 7; default: return 0; }
++                 case S_LODFRAC: return 5; case S_PRIMLODFRAC: return 6; case S_HALF: return 7; case S_KBC: return 8; default: return 0; }
+ }
+ 
+ struct Op {                       // one channel's operation on up to 3 sources
+     GPU_COMBINEFUNC func;
+     Src s[3];
+     int n;
++    uint8_t inv = 0;              // bit i: source i read as one minus itself (BAR 3DS)
+ };
+ 
+ // Plans one channel of one cycle into 1 or 2 ops.
+@@ -79,17 +80,27 @@ int plan_channel(Src a, Src b, Src c, Src d, Op* ops) {
+         ops[0] = { GPU_INTERPOLATE, { a, b, c }, 3 };
+         return 1;
+     }
++    // BAR 3DS: (1 - b) * c + d in one stage with a one-minus operand. The two
++    // stage form below loses d when d is the previous cycle's COMBINED (the
++    // SUBTRACT stage overwrites PREVIOUS): Beetle's car paint alpha
++    // (1 - TEXEL0_A) * PRIM_A + COMBINED came out wrong and the paint pass
++    // covered the car's colour with grey.
++    if (a == S_ONE && b != S_ONE && b != S_ZERO) {
++        if (d == S_ZERO) ops[0] = { GPU_MODULATE, { b, c, c }, 2, 1 };
++        else ops[0] = { GPU_MULTIPLY_ADD, { b, c, d }, 3, 1 };
++        return 1;
++    }
+     ops[0] = { GPU_SUBTRACT, { a, b, b }, 2 };
+     if (d == S_ZERO) { ops[1] = { GPU_MODULATE, { S_COMBINED, c, c }, 2 }; }
+     else { ops[1] = { GPU_MULTIPLY_ADD, { S_COMBINED, c, d }, 3 }; }
+     return 2;
+ }
+ 
+-struct Consts { uint32_t prim, env, lod, primlod; };
++struct Consts { uint32_t prim, env, lod, primlod, kbc = 0; };
+ 
+ uint32_t const_value(int id, const Consts& k) {
+     switch (id) { case 1: return k.prim; case 2: return k.env; case 3: return 0xFFFFFFFFu; case 4: return 0x00000000u;
+-                  case 5: return k.lod; case 6: return k.primlod; case 7: return 0x80808080u; default: return 0; }
++                  case 5: return k.lod; case 6: return k.primlod; case 7: return 0x80808080u; case 8: return k.kbc; default: return 0; }
+ }
+ 
+ // A primitive or environment input whose value is all zero or all one in
+@@ -162,7 +173,8 @@ void build_stage(TevStage& st, const Op* rgb, const Op* alpha, const Consts& k,
+         for (int i = 0; i < rgb->n; i++) {
+             bool ao;
+             st.src_rgb[i] = tev_src(rgb->s[i], ao);
+-            st.op_rgb[i] = ao ? GPU_TEVOP_RGB_SRC_ALPHA : GPU_TEVOP_RGB_SRC_COLOR;
++            if (rgb->inv & (1u << i)) st.op_rgb[i] = ao ? GPU_TEVOP_RGB_ONE_MINUS_SRC_ALPHA : GPU_TEVOP_RGB_ONE_MINUS_SRC_COLOR;
++            else st.op_rgb[i] = ao ? GPU_TEVOP_RGB_SRC_ALPHA : GPU_TEVOP_RGB_SRC_COLOR;
+             if (st.src_rgb[i] == GPU_CONSTANT) st.src_rgb[i] = place(rgb->s[i], ao);
+         }
+     }
+@@ -172,7 +184,7 @@ void build_stage(TevStage& st, const Op* rgb, const Op* alpha, const Consts& k,
+         for (int i = 0; i < alpha->n; i++) {
+             bool ao;
+             st.src_a[i] = tev_src(alpha->s[i], ao);
+-            st.op_a[i] = GPU_TEVOP_A_SRC_ALPHA;
++            st.op_a[i] = (alpha->inv & (1u << i)) ? GPU_TEVOP_A_ONE_MINUS_SRC_ALPHA : GPU_TEVOP_A_SRC_ALPHA;
+             if (st.src_a[i] == GPU_CONSTANT) st.src_a[i] = place(alpha->s[i], true);
+         }
+     }
+@@ -232,10 +244,46 @@ void plan_tev(const DrawRecord& d, TevPlan& plan) {
+     int cycles = (cyc == 1) ? 2 : 1;
+     for (int cy = 0; cy < cycles; cy++) {
+         Op rgb[2], alpha[2];
+-        auto fr = [&](Src s) { return fold_const(s, false, k); };
+-        auto fa = [&](Src s) { return fold_const(s, true, k); };
++        // BAR 3DS: in the RDP's second cycle TEXEL0 is the texel of tile+1
++        // and TEXEL1 the next pixel's texel of the tile itself (the pipeline
++        // has moved on), so the two swap there. Beetle's sky reads TEXEL1 in
++        // cycle 2 with tile+1 left unset: sampled as tile+1 it drew streaks.
++        auto swap_tex = [&](Src s) {
++            if (cy == 0) return s;
++            switch (s) { case S_TEX0: return S_TEX1; case S_TEX1: return S_TEX0; case S_TEX0_A: return S_TEX1_A; case S_TEX1_A: return S_TEX0_A; default: return s; }
++        };
++        auto fr = [&](Src s) { return fold_const(swap_tex(s), false, k); };
++        auto fa = [&](Src s) { return fold_const(swap_tex(s), true, k); };
+         int nr = plan_channel(fr(cy ? a1 : a0), fr(cy ? b1 : b0), fr(cy ? c1 : c0), fr(cy ? d1 : d0), rgb);
+         int na = plan_channel(fa(cy ? Aa1 : Aa0), fa(cy ? Ab1 : Ab0), fa(cy ? Ac1 : Ac0), fa(cy ? Ad1 : Ad0), alpha);
++        // BAR 3DS: the two-stage (a - b) * c + d loses d when d is the first
++        // cycle's COMBINED (the SUBTRACT stage overwrites PREVIOUS). With b
++        // and c constant, b * c is one constant: COMBINED - b*c, then a * c
++        // + PREVIOUS. (Clamps at zero only where COMBINED < b*c.)
++        auto kbc_fix = [&](int n, Op* ops, Src b, Src c, bool alpha_ch) {
++            if (cy == 0 || n != 2 || ops[0].func != GPU_SUBTRACT || ops[1].func != GPU_MULTIPLY_ADD || ops[1].s[2] != (alpha_ch ? S_COMBINED_A : S_COMBINED)) return;
++            if (!is_const(b) || !is_const(c)) return;
++            const uint32_t bv = const_value(const_id(b), k), cv = const_value(const_id(c), k);
++            const bool b_al = alpha_ch || b == S_PRIM_A || b == S_ENV_A, c_al = alpha_ch || c == S_PRIM_A || c == S_ENV_A;
++            if (alpha_ch) {
++                const uint32_t v = ((bv >> 24) * (cv >> 24) + 127) / 255;
++                k.kbc = (k.kbc & 0x00FFFFFFu) | (v << 24);
++            }
++            else {
++                uint32_t out = 0;
++                for (int ch = 0; ch < 3; ch++) {
++                    const uint32_t bb = b_al ? (bv >> 24) : ((bv >> (8 * ch)) & 0xFF);
++                    const uint32_t cc = c_al ? (cv >> 24) : ((cv >> (8 * ch)) & 0xFF);
++                    out |= ((bb * cc + 127) / 255) << (8 * ch);
++                }
++                k.kbc = (k.kbc & 0xFF000000u) | out;
++            }
++            const Src a = ops[0].s[0], kk = S_KBC, comb = alpha_ch ? S_COMBINED_A : S_COMBINED;
++            ops[0] = { GPU_SUBTRACT, { comb, kk, kk }, 2 };
++            ops[1] = { GPU_MULTIPLY_ADD, { a, ops[1].s[1], S_COMBINED }, 3 };
++        };
++        kbc_fix(nr, rgb, fr(cy ? b1 : b0), fr(cy ? c1 : c0), false);
++        kbc_fix(na, alpha, fa(cy ? Ab1 : Ab0), fa(cy ? Ac1 : Ac0), true);
+         // In cycle 0 there is no PREVIOUS: a COMBINED input reads as zero on
+         // real hardware; the PICA's stage-0 PREVIOUS is undefined, so map it
+         // to the constant black.
+diff --git a/tools/dl_test/refrender.cpp b/tools/dl_test/refrender.cpp
+index c9a05e4..2f282ac 100644
+--- a/tools/dl_test/refrender.cpp
++++ b/tools/dl_test/refrender.cpp
+@@ -322,7 +322,7 @@ private:
+                     if (cyc == 2) out = tx0;
+                     else {
+                         out = combine(d, 0, tx0, tx1, sh, C4{ 0, 0, 0, 0 });
+-                        if (cyc == 1) out = combine(d, 1, tx0, tx1, sh, out);
++                        if (cyc == 1) out = combine(d, 1, tx1, tx0, sh, out);   // second cycle: TEXEL0/TEXEL1 swap
+                     }
+                 }
+                 // Alpha compare and coverage-from-alpha.
+diff --git a/tools/tev_test/tev_test.cpp b/tools/tev_test/tev_test.cpp
+index f121a9a..47a8ca2 100644
+--- a/tools/tev_test/tev_test.cpp
++++ b/tools/tev_test/tev_test.cpp
+@@ -61,11 +61,14 @@ V4 run_tev(const rt64_3ds::TevPlan& p, int stages, V4 shade, V4 t0, V4 t1, bool*
+             if (j >= operands(st.func_rgb)) continue;
+             V4 v = src(st.src_rgb[j]);
+             if (st.op_rgb[j] == GPU_TEVOP_RGB_SRC_ALPHA) { rgb[j][0] = rgb[j][1] = rgb[j][2] = v.a; }
++            else if (st.op_rgb[j] == GPU_TEVOP_RGB_ONE_MINUS_SRC_ALPHA) { rgb[j][0] = rgb[j][1] = rgb[j][2] = 1.0f - v.a; }
++            else if (st.op_rgb[j] == GPU_TEVOP_RGB_ONE_MINUS_SRC_COLOR) { rgb[j][0] = 1.0f - v.r; rgb[j][1] = 1.0f - v.g; rgb[j][2] = 1.0f - v.b; }
+             else { if (st.op_rgb[j] != GPU_TEVOP_RGB_SRC_COLOR) *odd = true; rgb[j][0] = v.r; rgb[j][1] = v.g; rgb[j][2] = v.b; }
+         }
+         for (int j = 0; j < 3; j++) {
+             if (j >= operands(st.func_a)) continue;
+             V4 w = src(st.src_a[j]);
++            if (st.op_a[j] == GPU_TEVOP_A_ONE_MINUS_SRC_ALPHA) { al[j] = 1.0f - w.a; continue; }
+             if (st.op_a[j] != GPU_TEVOP_A_SRC_ALPHA) *odd = true;
+             al[j] = w.a;
+         }
+@@ -103,7 +106,11 @@ V4 run_rdp(const rt64_3ds::DrawRecord& d, V4 shade, V4 t0, V4 t1, bool* negative
+     const uint32_t Ab[2] = { (w1 >> 12) & 7, (w1 >> 3) & 7 }, Ad[2] = { (w1 >> 9) & 7, w1 & 7 };
+     const int cycles = ((d.othermode_h >> 20) & 3) == 1 ? 2 : 1;
+     V4 comb = { 0, 0, 0, 0 };
++    const V4 t0_in = t0, t1_in = t1;
+     for (int cy = 0; cy < cycles; cy++) {
++        // Second cycle: TEXEL0 and TEXEL1 swap (the RDP's pipeline).
++        const V4& t0 = cy ? t1_in : t0_in;
++        const V4& t1 = cy ? t0_in : t1_in;
+         auto rgb = [&](int which, uint32_t sel, int ch) -> float {   // which: 0 A, 1 B, 2 C, 3 D
+             auto chan = [&](const V4& v) { return ch == 0 ? v.r : (ch == 1 ? v.g : v.b); };
+             switch (sel) {

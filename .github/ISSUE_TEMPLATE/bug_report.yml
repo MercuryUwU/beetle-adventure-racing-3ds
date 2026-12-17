@@ -30,7 +30,7 @@ body:
     attributes:
       label: App version
       description: The version from the download you used.
-      placeholder: "e.g. 3.0"
+      placeholder: "e.g. 1.0"
     validations:
       required: true
   - type: dropdown
@@ -59,10 +59,10 @@ body:
     id: settings
     attributes:
       label: Settings you used
-      description: "Bottom-screen settings: Screen, Speed, Textures, CPU, Sound."
+      description: "Anything you changed in the SELECT settings menu."
   - type: textarea
     id: log
     attributes:
       label: Log file or crash photo
       description: |
-        Drag and drop `/3ds/bar/bar.log` from your SD card here, and/or a photo of the screen (for example a Luma3DS crash screen).
+        Drag and drop `/3ds/bar-recomp/log.txt` from your SD card here, and/or a photo of the screen (for example a Luma3DS crash screen).
