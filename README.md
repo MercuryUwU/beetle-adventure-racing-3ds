@@ -34,11 +34,6 @@ Your 3DS needs custom firmware (Luma3DS).
 - Sky: blue sky with clouds; the white streaks are gone.
 - Washed-out colours on the track.
 
-## Known issues
-- A save state only loads in the same version that made it (states from 1.0 don't load in 1.1; use the in-game save).
-- Old 3DS / 3DS XL / 2DS: runs in the emulator's Old 3DS mode but is not tested on a real Old 3DS.
-- Tested on a New 2DS XL and in the Azahar emulator. Please report anything odd.
-
 ## Controls
 
 | 3DS | N64 |
