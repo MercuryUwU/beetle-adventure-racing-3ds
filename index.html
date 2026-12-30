@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beetle Adventure Racing! for 3DS</title>
+<meta name="description" content="Play the N64 racing classic on your 3DS. Native build: around 56 fps on a New 2DS XL, with sound and save states.">
+<link rel="icon" href="images/icon.png">
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--text:#e9ecf2;--muted:#a3abba;--accent:#f6c915;--accent2:#f6c91533;--onaccent:#1a1500}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header.hero{background:radial-gradient(1200px 400px at 20% -10%,var(--accent2),transparent 70%),linear-gradient(180deg,#151821,#0f1115);border-bottom:1px solid var(--line)}
+.hero .wrap{display:flex;gap:28px;align-items:center;padding:48px 20px 40px;flex-wrap:wrap}
+.hero img.icon{width:128px;height:128px;border-radius:24px;background:#fff1;box-shadow:0 10px 30px #0008}
+.hero h1{margin:0 0 6px;font-size:2.2rem;line-height:1.15}
+.hero p.sub{margin:0 0 14px;color:var(--muted);font-size:1.1rem}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.badge{font-size:.8rem;font-weight:700;letter-spacing:.03em;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#ffffff0d}
+.badge.hot{background:var(--accent);color:var(--onaccent);border-color:transparent}
+.btn{display:inline-block;padding:11px 18px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--text);background:#ffffff0d;margin:4px 6px 4px 0}
+.btn.primary{background:var(--accent);color:var(--onaccent);border-color:transparent}
+.btn:hover{filter:brightness(1.12)}
+nav.toc{position:sticky;top:0;z-index:5;background:#0f1115ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:16px;overflow-x:auto;padding:10px 20px;white-space:nowrap}
+nav.toc a{color:var(--muted);text-decoration:none;font-size:.92rem}
+nav.toc a:hover{color:var(--text)}
+section{padding:36px 0;border-bottom:1px solid var(--line)}
+h2{font-size:1.5rem;margin:0 0 14px}
+h3{font-size:1.1rem;margin:22px 0 8px}
+.warn{border:2px solid var(--accent);background:#ffffff08;border-radius:14px;padding:16px 18px;margin:24px 0 0}
+.warn strong{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin-top:0}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.shots figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shots img{display:block;width:100%;height:auto}
+.shots figcaption{padding:8px 12px;font-size:.88rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+code{background:#ffffff14;padding:1px 6px;border-radius:6px;font-size:.9em}
+ol.steps{padding-left:22px}
+ol.steps li{margin:6px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+.progress{display:flex;align-items:center;gap:14px;margin:8px 0 18px;flex-wrap:wrap}
+.bar{flex:1;min-width:200px;height:12px;border-radius:999px;background:#ffffff14;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent)}
+ol.queue{columns:2 280px;column-gap:28px;padding-left:34px;margin:0}
+ol.queue li{break-inside:avoid;padding:3px 0;color:var(--muted)}
+ol.queue li.done{color:var(--text);font-weight:600}
+ol.queue li.here{color:var(--accent);font-weight:800}
+.tag{font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:6px;background:#ffffff14;color:var(--text);vertical-align:middle}
+.tag.on{background:var(--accent);color:var(--onaccent)}
+.kofi{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+footer{padding:28px 0 48px;color:var(--muted);font-size:.88rem}
+</style></head><body>
+</head><body>
+<header class="hero"><div class="wrap">
+<img class="icon" src="images/icon.png" alt="App icon">
+<div style="flex:1;min-width:260px">
+<div class="badges"><span class="badge hot">STABLE</span><span class="badge">Version 1.1</span><span class="badge">Native build</span><span class="badge">New 3DS / New 2DS XL</span></div>
+<h1>Beetle Adventure Racing! <span style="color:var(--muted);font-weight:500">for 3DS</span></h1>
+<p class="sub">The game's code is recompiled to run directly on the 3DS: around 56 fps on a New 2DS XL, with sound and save states.</p>
+<a class="btn primary" href="downloads/BeetleAdventureRacing-3DS-1.1.zip">Download 1.1 (.zip, 7 MB)</a>
+<a class="btn" href="#bugs">Report a bug</a>
+<a class="btn" href="https://ko-fi.com/mercuryuwu">☕ Ko-fi</a>
+</div></div>
+</header>
+<nav class="toc"><div class="wrap">
+<a href="#about">About</a><a href="#support">Support</a><a href="#download">Download</a><a href="#install">Install</a><a href="#new">What's new</a><a href="#issues">Known issues</a><a href="#controls">Controls</a><a href="#build">Build it yourself</a><a href="#bugs">Report a bug</a><a href="#more">More ports</a><a href="#credits">Credits</a>
+</div></nav>
+<main class="wrap">
+<section id="about"><h2>What is this?</h2>
+<div class="shots" style="max-width:420px;margin-bottom:16px"><figure><img src="images/cover.png" alt="Beetle Adventure Racing! cover"></figure></div>
+<p><strong>Beetle Adventure Racing!</strong> (1999) is a Nintendo 64 racing game with big open tracks full of shortcuts. This project lets you play it on your 3DS as its own app with its own icon on the HOME Menu.</p>
+<p>Version 1.x replaces the old emulator-based build (3.0). The game's code is now recompiled to run directly on the 3DS (BeetleRecomp + rt64-3ds), so it is much smoother and has sound on by default.</p></section>
+<section id="support"><h2>Support the project</h2>
+<div class="kofi"><a class="btn primary" href="https://ko-fi.com/mercuryuwu">☕ Support me on Ko-fi</a>
+<p style="margin:0">Donations are very much appreciated, but never required. Everything here is and stays free.</p></div>
+</section>
+<section id="download"><h2>Download</h2>
+<p><a class="btn primary" href="downloads/BeetleAdventureRacing-3DS-1.1.zip">Download 1.1 (.zip, 7 MB)</a></p>
+<p>The zip has the <code>.cia</code> for FBI and the <code>.3dsx</code> for the Homebrew Launcher. You only need one of them.</p>
+<p><strong>No game is included.</strong> You need your own Beetle Adventure Racing! (USA) ROM, dumped from your own cartridge (sha1 <code>e5ab4d226c08d22f68a2edcc48870203e67454b8</code>). Please don't ask for ROMs, and don't share them in issues.</p>
+</section>
+<section id="install"><h2>How to install</h2>
+<p>Your 3DS needs custom firmware (Luma3DS). If you don't have it yet, follow the free guide at <a href="https://3ds.hacks.guide/">3ds.hacks.guide</a>.</p>
+<ol class="steps"><li>Unzip the download and copy the <code>3ds</code> folder to the <strong>root</strong> of your SD card.</li><li>Put your Beetle Adventure Racing! (USA) ROM at <code>/3ds/bar-recomp/bar.n64.us.z64</code>.</li><li>Install <code>BeetleRecomp3DS.cia</code> with <strong>FBI</strong>, or start the <code>.3dsx</code> from the <strong>Homebrew Launcher</strong>.</li></ol>
+</section>
+<section id="new"><h2>What's new</h2>
+<h3>New in 1.1</h3><ul><li>Save states are now written safely to the SD card, so they survive turning the console off (before, a state could disappear after a power-off).</li></ul>
+<h3>New in 1.0</h3><ul><li>Native build: much smoother than the old emulator build, sound on by default.</li><li><strong>Save states</strong>: press SELECT, Game page, top rows: State slot (1-3), Save state, Load state. States are kept in <code>/3ds/bar-recomp/states/</code> and still work after you restart the game.</li></ul>
+<h3>Fixed</h3><ul><li>Car colours: every car keeps its real paint in every frame (no more pink/grey flicker).</li><li>Sky: blue sky with clouds; the white streaks are gone.</li><li>Washed-out colours on the track.</li></ul>
+</section>
+<section id="issues"><h2>Known issues</h2><ul><li>A save state only loads in the same version that made it (states from 1.0 don't load in 1.1; use the in-game save).</li><li>Old 3DS / 3DS XL / 2DS: runs in the emulator's Old 3DS mode but is not tested on a real Old 3DS.</li><li>Tested on a New 2DS XL and in the Azahar emulator. Please report anything odd.</li></ul></section>
+<section id="controls"><h2>Controls</h2>
+<table><tr><th>3DS</th><th>N64</th></tr><tr><td><strong>Circle Pad</strong></td><td>Analog stick</td></tr><tr><td><strong>D-Pad</strong></td><td>D-Pad</td></tr><tr><td><strong>A / B</strong></td><td>A / B</td></tr><tr><td><strong>L / R</strong></td><td>Z / R</td></tr><tr><td><strong>START</strong></td><td>Start</td></tr><tr><td><strong>X / Y / ZL / ZR</strong></td><td>C-Up / C-Left / C-Down / C-Right</td></tr><tr><td><strong>SELECT</strong></td><td>Settings menu on the bottom screen (Game page first: save states)</td></tr></table>
+</section>
+<section id="build"><h2>Build it yourself</h2>
+<p>On Ubuntu 24.04 with devkitARM r66: <code>./build.sh /path/to/your-rom.z64</code>. The <code>.cia</code> and <code>.3dsx</code> land in <code>work/BeetleRecomp/build3ds/</code>. The full source is in the <a href="https://github.com/MercuryUwU/beetle-adventure-racing-3ds">GitHub repo</a>. The old emulator-based builds (up to 3.0) are still in the repo's history.</p>
+</section>
+<section id="bugs"><h2>Report a bug</h2>
+<p>Found a problem? Please tell us! Click the button, fill in the short form and attach a photo or the log file if you can.</p>
+<p><a class="btn primary" href="https://github.com/MercuryUwU/beetle-adventure-racing-3ds/issues/new?template=bug_report.yml">Report a bug</a> <a class="btn" href="https://github.com/MercuryUwU/beetle-adventure-racing-3ds/issues">See reported bugs</a></p>
+<p style="color:var(--muted)">Helpful things to include: your 3DS model, the app version, a photo of the screen, and the log file <code>/3ds/bar-recomp/log.txt</code> from your SD card. You need a free GitHub account to post.</p>
+</section>
+<section id="more"><h2>More 3DS ports</h2>
+<div class="grid">
+<div class="card"><h3>Beetle Adventure Racing! (N64)</h3><p style="margin:0;color:var(--accent)">You are here</p></div>
+<div class="card"><h3><a href="https://github.com/MercuryUwU/ogre-battle-64-3ds">Ogre Battle 64: Person of Lordly Caliber</a></h3><p style="margin:0;color:var(--muted)">N64</p></div>
+<div class="card"><h3><a href="https://github.com/MercuryUwU/quest-64-3ds">Quest 64</a></h3><p style="margin:0;color:var(--muted)">N64</p></div>
+<div class="card"><h3><a href="https://github.com/MercuryUwU/blast-corps-3ds">Blast Corps</a></h3><p style="margin:0;color:var(--muted)">N64</p></div>
+<div class="card"><h3><a href="https://github.com/MercuryUwU/hybrid-heaven-3ds">Hybrid Heaven</a></h3><p style="margin:0;color:var(--muted)">N64</p></div>
+<div class="card"><h3><a href="https://github.com/MercuryUwU/chase-hq-2-3ds">Chase H.Q. II</a></h3><p style="margin:0;color:var(--muted)">Genesis</p></div>
+</div>
+</section>
+<section id="credits"><h2>Credits and licenses</h2><ul><li>3DS port and testing: <a href="https://github.com/MercuryUwU">MercuryUwU</a></li><li><a href="https://github.com/bryankruman/BeetleRecomp">BeetleRecomp</a> by bryankruman (AGPL-3.0) and the bar-decomp project</li><li><a href="https://github.com/N64Recomp/N64Recomp">N64Recomp</a> and N64ModernRuntime by Wiseguy and contributors</li><li><a href="https://github.com/oneup03/rt64-3ds">rt64-3ds</a> by oneup03, based on <a href="https://github.com/rt64/rt64">RT64</a></li><li><a href="https://github.com/devkitPro">devkitPro</a>, libctru and citro3d</li></ul>
+<p>This project is AGPL-3.0 (see <a href="LICENSE">LICENSE</a>), following BeetleRecomp. Volkswagen trademarks belong to their owner.</p>
+<p style="color:var(--muted)">Beetle Adventure Racing! is a trademark of its owners. This is a free fan project, not made, approved or supported by Nintendo or the game's publishers. No ROMs or game files are included or shared here.</p>
+</section>
+</main>
+<footer><div class="wrap">Made by <a href="https://github.com/MercuryUwU">MercuryUwU</a> · <a href="https://github.com/MercuryUwU/beetle-adventure-racing-3ds">Source on GitHub</a> · <a href="https://ko-fi.com/mercuryuwu">Ko-fi</a></div></footer>
+</body></html>
