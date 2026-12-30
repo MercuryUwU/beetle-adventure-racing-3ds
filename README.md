@@ -10,7 +10,8 @@ Donations are very much appreciated, but never required: ☕ [ko-fi.com/mercuryu
 
 ## Download
 
-- [Download 1.1 (.zip)](downloads/BeetleAdventureRacing-3DS-1.1.zip): `.cia` for FBI and `.3dsx` for the Homebrew Launcher.
+- [Download 1.1 (.zip, 7.2 MB)](https://github.com/MercuryUwU/beetle-adventure-racing-3ds/raw/main/downloads/BeetleAdventureRacing-3DS-1.1.zip): `.cia` for FBI and `.3dsx` for the Homebrew Launcher. Also on the [Releases page](../../releases/latest).
+- [Download only the .cia (4.3 MB)](https://github.com/MercuryUwU/beetle-adventure-racing-3ds/raw/main/downloads/BeetleRecomp3DS.cia): a direct link, so it also works with FBI's *Remote Install* (scan a QR code of this link).
 
 **No game is included.** You need your own Beetle Adventure Racing! (USA) ROM, dumped from your own cartridge (sha1 `e5ab4d226c08d22f68a2edcc48870203e67454b8`).
 
